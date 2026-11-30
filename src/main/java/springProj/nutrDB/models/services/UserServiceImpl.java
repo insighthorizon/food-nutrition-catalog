@@ -1,5 +1,6 @@
 package springProj.nutrDB.models.services;
 
+import org.jspecify.annotations.NullMarked;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -15,6 +16,7 @@ import springProj.nutrDB.models.exceptions.PasswordsNotEqualException;
  * The only implementation of {@link springProj.nutrDB.models.services.UserService}
  */
 @Service
+@NullMarked
 public class UserServiceImpl implements UserService {
 
     /**
@@ -64,7 +66,7 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * UserDetailsService needs to be implemented so that spring security can use it for loading user data from the database.
+     * UserDetailsService needs to be implemented so that Spring Security can use it for loading user data from the database.
      */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {

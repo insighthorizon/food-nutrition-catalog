@@ -8,7 +8,7 @@ import springProj.nutrDB.models.exceptions.PasswordsNotEqualException;
 /**
  * This interface specifies a service which exposes operations for manipulation of user data
  * (entities in the model layer) to the controller layer.<br>
- * {@link UserDetailsService} needs to be implemented so that spring security can use it for loading user data from the database.
+ * {@link UserDetailsService} needs to be implemented so that Spring Security can use it for loading user data from the database.
  * Check the doc of the implemented Interface for more info on the implemented methods.
  */
 public interface UserService extends UserDetailsService {

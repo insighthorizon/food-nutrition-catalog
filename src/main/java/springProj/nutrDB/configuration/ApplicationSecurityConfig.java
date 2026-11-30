@@ -38,7 +38,7 @@ public class ApplicationSecurityConfig {
                         .permitAll())
                 .formLogin(auth -> auth
                         .loginPage("/account/login") // If client attemps something requiring atuhentication, he will be redirected to this address.
-                        .loginProcessingUrl("/account/login") // This tells spring security that POST at /account/login needs to be handled as login attempt
+                        .loginProcessingUrl("/account/login") // This tells Spring Security that POST at /account/login needs to be handled as login attempt
                         .defaultSuccessUrl("/foods?login", true) // URL parameter login gives information that we were sent to /foods after succesful login
                         .usernameParameter("email") // to receive username from the form field with the attribute name="email"
                         .passwordParameter("password") // to receive the password from the form field with the attribute name="password" (this line of code is redundant when name="password")

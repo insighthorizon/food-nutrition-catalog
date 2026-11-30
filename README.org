@@ -43,3 +43,6 @@
 
 7. To upgrade an account to admin, change the is_admin boolean tag to true (directly from within Adminer)
 
+* Running tests
+Run all tests from the project root with ~./mvnw test~.
+
