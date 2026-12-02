@@ -1,28 +1,28 @@
-* Project Purpose
-- An application for administration of database with nutritional contents of foods (kcal, protein, ...).
-- View, create, update and delete foods through a web interface.
-- Handles paging, searching and sorting.
-- Has registration, login, logout and different user rights.
+* Food Nutrition Catalog
+Food Nutrition Catalog is a web application for browsing and managing food nutrition data, including calories, fat, protein and carbohydrates.
 
+- View, create, update and delete foods through a web interface.
+- Handle paging, searching and sorting.
+- Support registration, login, logout, and role-based user permissions.
 
 [[./showcase/food_index.png]]
 
-* Frameworks / Libraries used
+** Technologies used
 - Spring Boot (MVC, Tomcat)
 - Hibernate
 - PostgreSQL 18
 - Thymeleaf template system
 - HTML with Bootstrap
 
-* How to run (development)
-** Prerequisites
+** How to run (development)
+*** Prerequisites
 - JDK 25
-- Maven or IDE (IntelliJ Idea)
+- Maven or IDE (IntelliJ IDEA)
 - Docker Engine
 
-** Instructions
-1. git clone https://github.com/insighthorizon/nutritional-db-crud.git
-2. cd nutritional-db-crud
+*** Instructions
+1. Clone the repository with ~git clone https://github.com/insighthorizon/food-nutrition-catalog.git~.
+2. Enter the project directory with ~cd food-nutrition-catalog~.
 3. Start PostgreSQL and Adminer with ~docker compose up -d~.
    Use ~sudo~ if your Docker setup requires it.
    On first start, PostgreSQL creates ~nutr_db~.
@@ -30,7 +30,7 @@
    ~mvnw.cmd spring-boot:run~ on Windows, or run it from IntelliJ IDEA.
 5. To interact through the web user interface visit:
     http://localhost:8080
-6. Open Adminer at http://localhost:8081 and use these settings.
+6. Open Adminer at http://localhost:8081 and use these settings (from ~application.properties~):
    | Field    | Value      |
    |----------+------------|
    | System   | PostgreSQL |
@@ -39,10 +39,9 @@
    | Password | ~secret~   |
    | Database | ~nutr_db~  |
 
-   (according to application.properties)
 
-7. To upgrade an account to admin, change the is_admin boolean tag to true (directly from within Adminer)
+7. To upgrade an account to admin, change the ~is_admin~ boolean column to ~true~ directly in Adminer.
 
-* Running tests
+** Running tests
 Run all tests from the project root with ~./mvnw test~.
 

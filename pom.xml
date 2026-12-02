@@ -12,8 +12,9 @@
     </parent>
 
     <groupId>org.example</groupId>
-    <artifactId>SpringBootNutrDB</artifactId>
+    <artifactId>food-nutrition-catalog</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <name>Food Nutrition Catalog</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

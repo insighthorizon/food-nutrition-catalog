@@ -10,12 +10,12 @@
     <!-- metadata -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="Nutritional database - personal practice project."/>
+    <meta name="description" content="Browse and manage food nutrition data in the Food Nutrition Catalog."/>
     <meta name="keywords"
-          content="exercise project nutritional database spring boot mysql mariadb authentification authorization paging searching sorting"/>
+          content="exercise project food nutrition catalog spring boot mysql mariadb authentification authorization paging searching sorting"/>
     <meta name="author" content="Marek Jiricek"/>
 
-    <title>Nutritional database</title>
+    <title>Food Nutrition Catalog</title>
 
     <!-- link to Bootstrap CSS -->
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" type="text/css"/>
@@ -29,7 +29,7 @@
 <header>
     <nav class="navbar navbar-expand-sm bg-dark" data-bs-theme="dark">
         <div class="container-fluid">
-            <a th:href="@{/}" class="navbar-brand">NutrDB App</a> <!-- logo and home link -->
+            <a th:href="@{/}" class="navbar-brand">Food Nutrition Catalog</a> <!-- logo and home link -->
             <div class="navbar-nav">
                 <a th:href="@{/}" class="nav-link" th:classappend="${homeLink}">Home</a> <!-- home link -->
                 <a th:href="@{/foods}" class="nav-link" th:classappend="${foodsLink}">Foods</a> <!-- link to foods page -->
@@ -62,7 +62,7 @@
     <hr>
     <!-- this is the only piece of html which is styled without bootstrap, because it is directly copied from creativecommons.org -->
     <p class="mx-5" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><span
-            property="dct:title">NutrDB App</span> by <span property="cc:attributionName">Marek Jiříček</span> is
+            property="dct:title">Food Nutrition Catalog</span> by <span property="cc:attributionName">Marek Jiříček</span> is
         marked
         with <a href="http://creativecommons.org/publicdomain/zero/1.0?ref=chooser-v1" target="_blank"
                 rel="license noopener noreferrer" style="display:inline-block;">CC0 1.0<img alt
