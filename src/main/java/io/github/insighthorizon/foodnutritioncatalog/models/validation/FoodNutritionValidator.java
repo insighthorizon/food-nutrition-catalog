@@ -20,8 +20,8 @@ public class FoodNutritionValidator implements ConstraintValidator<ValidFoodNutr
     // FAO reports molasses density near 1.5 g/ml: https://www.fao.org/4/a0242e/a0242e01.pdf
     private static final BigDecimal MAX_GRAMS_PER_100_ML = BigDecimal.valueOf(150);
     // Conservative factors for the minimum energy check.
-    private static final BigDecimal KCAL_PER_GRAM_OF_PROTEIN_OR_CARBS = new BigDecimal("3.5");
-    private static final BigDecimal KCAL_PER_GRAM_OF_FAT = new BigDecimal("8.3");
+    private static final BigDecimal MIN_KCAL_PER_GRAM_OF_PROTEIN_OR_CARBS = new BigDecimal("3.5");
+    private static final BigDecimal MIN_KCAL_PER_GRAM_OF_FAT = new BigDecimal("8.3");
 
     /** Creates a validator for Jakarta Validation to use when checking a food DTO. */
     public FoodNutritionValidator() {}
@@ -47,13 +47,13 @@ public class FoodNutritionValidator implements ConstraintValidator<ValidFoodNutr
         BigDecimal proteinAndCarbs = protein.add(carbs);
         BigDecimal macroMass = proteinAndCarbs.add(fat);
         // The form's carbohydrate value is used as net carbs for this estimate.
-        BigDecimal macroEnergy = proteinAndCarbs.multiply(KCAL_PER_GRAM_OF_PROTEIN_OR_CARBS)
-                .add(fat.multiply(KCAL_PER_GRAM_OF_FAT));
+        BigDecimal minEnergy = proteinAndCarbs.multiply(MIN_KCAL_PER_GRAM_OF_PROTEIN_OR_CARBS)
+                .add(fat.multiply(MIN_KCAL_PER_GRAM_OF_FAT));
 
         boolean massTooHigh = macroMass.compareTo(massLimit) > 0;
-        // Alcohol, fibre, and other components can contribute to the declared kcal.
-        boolean energyTooHigh = macroEnergy.compareTo(BigDecimal.valueOf(food.getKcal())) > 0;
-        if (!massTooHigh && !energyTooHigh) {
+        BigDecimal declaredEnergy = BigDecimal.valueOf(food.getKcal());
+        boolean energyTooLow = declaredEnergy.compareTo(minEnergy) < 0;
+        if (!massTooHigh && !energyTooLow) {
             return true;
         }
 
@@ -67,10 +67,10 @@ public class FoodNutritionValidator implements ConstraintValidator<ValidFoodNutr
                     .addPropertyNode("nutritionBasis")
                     .addConstraintViolation();
         }
-        if (energyTooHigh) {
+        if (energyTooLow) {
             context.buildConstraintViolationWithTemplate(
                             "The entered energy is below the estimated minimum of %s kcal %s."
-                                    .formatted(macroEnergy.toPlainString(), basis.getLabel()))
+                                    .formatted(minEnergy.toPlainString(), basis.getLabel()))
                     .addPropertyNode("kcal")
                     .addConstraintViolation();
         }
