@@ -3,6 +3,7 @@ package io.github.insighthorizon.foodnutritioncatalog.models.services;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import io.github.insighthorizon.foodnutritioncatalog.data.entities.UserEntity;
@@ -13,9 +14,7 @@ import io.github.insighthorizon.foodnutritioncatalog.models.exceptions.Passwords
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -49,6 +48,7 @@ class UserServiceImplTest {
         assertThrows(PasswordsNotEqualException.class,
                 () -> service.create(user, false));
         verifyNoInteractions(repository);
+        verifyNoInteractions(encoder); // verifyNoInteractions(repository, encoder);
     }
 
     @Test
@@ -111,5 +111,53 @@ class UserServiceImplTest {
         // Act and assert
         assertThrows(UsernameNotFoundException.class, () -> service.loadUserByUsername(email));
         verify(repository).findByEmail(email); // check that we looked up the right email
+        // verify(repository) returns the same repository mock and tells Mockito to treat the next call on it as a verification
     }
+
+    @Test
+    void looksUpExistingEmail() {
+        // Arrange
+        UserRepository repository = mock(UserRepository.class);
+        PasswordEncoder encoder = mock(PasswordEncoder.class);
+        UserServiceImpl service = new UserServiceImpl(repository, encoder);
+        String email = "known@example.com";
+        UserEntity expectedUser = new UserEntity();
+        when(repository.findByEmail(email)).thenReturn(Optional.of(expectedUser));
+
+        // Act
+        UserDetails actualUser = service.loadUserByUsername(email);
+
+        // Assert
+        assertEquals(expectedUser, actualUser);
+        verify(repository).findByEmail(email); // check that we looked up the right email
+    }
+
+    @Test
+    void savesAdminUserWithEncodedPassword() throws PasswordsNotEqualException, DuplicateEmailException {
+        // Arrange
+        UserRepository repository = mock(UserRepository.class);
+        PasswordEncoder encoder = mock(PasswordEncoder.class);
+        UserServiceImpl service = new UserServiceImpl(repository, encoder);
+
+        UserDTO user = new UserDTO();
+        user.setEmail("new-user@example.com");
+        user.setPassword("example-password");
+        user.setPasswordConfirmation("example-password");
+        String encodedPassword = "encoded-password";
+        when(encoder.encode(user.getPassword())).thenReturn(encodedPassword);
+
+        // Act
+        service.create(user, true);
+
+        // Assert: capture the actual entity passed to save() so we can inspect its fields.
+        ArgumentCaptor<UserEntity> savedUser = ArgumentCaptor.forClass(UserEntity.class);
+        verify(repository).save(savedUser.capture());
+
+        UserEntity entity = savedUser.getValue();
+        assertEquals(user.getEmail(), entity.getEmail());
+        assertEquals(encodedPassword, entity.getPassword());
+        assertTrue(entity.isAdmin());
+    }
+
+
 }
