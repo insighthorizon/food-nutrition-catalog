@@ -15,6 +15,10 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/*
+Validation tests.
+Tests: FoodDTO and the real Jakarta validator, without starting Spring or PostgreSQL.
+ */
 class FoodDTOValidationTest {
 
     @Test

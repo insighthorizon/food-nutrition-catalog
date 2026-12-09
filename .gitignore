@@ -12,6 +12,7 @@ doc/
 *.iws
 *.iml
 *.ipr
+.idea/doNotAskNotifications.xml
 
 ### Eclipse ###
 .apt_generated

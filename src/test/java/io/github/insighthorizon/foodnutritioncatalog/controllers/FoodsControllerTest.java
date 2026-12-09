@@ -18,8 +18,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
+/*
+Web integration tests.
+Tests: Spring MVC request binding, validation, and the controller.
+ */
 @WebMvcTest(FoodsController.class)
+//@Import tells Spring to include ApplicationSecurityConfig in its application context and process its configuration, including its @Bean methods and annotations such as @EnableMethodSecurity.
 @Import(ApplicationSecurityConfig.class) // @WebMvcTest loads a limited part of your app. Importing ApplicationSecurityConfig brings in your security rules, including @EnableMethodSecurity, which makes the controller’s @Secured role checks run during the MockMvc tests.
 public class FoodsControllerTest {
 
@@ -42,7 +46,7 @@ public class FoodsControllerTest {
         // Arrange and act
         var result = mockMvc.perform(post("/foods/create")
                 .with(user("learner@example.com").roles("USER"))
-                .with(csrf())
+                .with(csrf()) // supplies a valid CSRF token for you. In the browser, the form submits that token
                 .param("name", "Example food")
                 .param("nutritionBasis", "PER_100_GRAMS")
                 .param("protein", "10")

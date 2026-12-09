@@ -16,13 +16,11 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
-/**
- * The tests cover the service’s main decisions: reject mismatched passwords, pass the encoded password to the repository, translate a failed save into a duplicate email error, and report an unknown email during lookup.
+/*
+Unit tests.
+Tests: A small piece of Java code in isolation.
  */
 class UserServiceImplTest {
 
@@ -62,9 +60,9 @@ class UserServiceImplTest {
         user.setEmail("existing@example.com");
         user.setPassword("example-password");
         user.setPasswordConfirmation("example-password");
-        when(encoder.encode(user.getPassword())).thenReturn("encoded-password");
+        when(encoder.encode(user.getPassword())).thenReturn("encoded-password"); // Stubbing
 
-        // Simulate the repository reporting a database constraint violation.
+        // Stubbing: Simulate the repository reporting a database constraint violation.
         when(repository.save(any(UserEntity.class)))
                 .thenThrow(new DataIntegrityViolationException("Email already exists"));
 
@@ -84,7 +82,7 @@ class UserServiceImplTest {
         user.setPassword("example-password");
         user.setPasswordConfirmation("example-password");
         String encodedPassword = "encoded-password";
-        when(encoder.encode(user.getPassword())).thenReturn(encodedPassword);
+        when(encoder.encode(user.getPassword())).thenReturn(encodedPassword); // stubbing
 
         // Act
         service.create(user, false);
