@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,10 +19,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
-
 
 /*
 Web integration tests.
@@ -58,9 +60,7 @@ public class AccountControllerTest {
         result.andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("/pages/account/register"))
                 .andExpect(model().attributeHasFieldErrors("userDTO", "email"))
-                .andExpect(content().string(containsString("Email address already used.")));
-
-        //verify(userService).create(any(UserDTO.class), anyBoolean()); // Method called exactly once
+                .andExpect(content().string(containsString("Email address already used."))); // searches HTML response body
 
     }
 
@@ -89,6 +89,69 @@ public class AccountControllerTest {
                 .andExpect(authenticated().withUsername(email))
                 .andExpect(redirectedUrl("/foods?login"));
 
+    }
+
+    /*
+    This verifies that knowing a valid email alone is insufficient to sign in.
+     */
+    @Test
+    void redisplayLoginFormWhenWrongPasswordExistingEmail() throws Exception {
+        // Arrange and act
+        String email = "hello@hello.com";
+        String rightPassword = "123456";
+        String wrongPassword = "wrong-password";
+        // ! Spring Security first searches for the user entity and then compares the passwords.
+        UserEntity userEntity = new UserEntity();
+        userEntity.setEmail(email);
+        userEntity.setPassword(passwordEncoder.encode(rightPassword));
+        userEntity.setAdmin(false);
+        when(userService.loadUserByUsername(email)).thenReturn(userEntity);
+
+        // Submit POST /account/login with csrf(), email, and a different password
+        var result = mockMvc.perform(post("/account/login")
+                .with(csrf()) // supplies a valid CSRF token for you. In the browser, the form submits that token
+                .param("email", email)
+                .param("password", wrongPassword));
+
+        // Assert
+        // Expect unauthenticated() and redirectedUrl("/accoutn/loign?error")
+        result.andExpect(status().is3xxRedirection())
+                .andExpect(unauthenticated())
+                .andExpect(redirectedUrl("/account/login?error"));
+        // We can additionally check what is there on GET after redirect.
+        mockMvc.perform(get("/account/login?error"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Invalid email or password."))); // Check the content of HTML response.
+
+    }
+
+
+    /*
+    This checks that the registration route always requests a regular account.
+     */
+    @Test
+    void createsRegularUserWhenInfoAccepted() throws Exception {
+        // Arrange and act
+        // Submit valid registration fields
+        var result = mockMvc.perform(post("/account/register")
+                .with(csrf()) // supplies a valid CSRF token for you. In the browser, the form submits that token
+                .param("email", "hello@hello.com")
+                .param("password", "12345")
+                .param("passwordConfirmation", "12345"));
+
+        // Assert
+        // Expect a redirect to /account/login
+        result.andExpect(status().is3xxRedirection())
+                .andExpect(unauthenticated())
+                .andExpect(redirectedUrl("/account/login"))
+                .andExpect(flash().attribute("success", "Succesfully registered."));
+
+        var session = (MockHttpSession) result.andReturn().getRequest().getSession(false);
+        mockMvc.perform(get("/account/login").session(session))
+                .andExpect(content().string(containsString("Succesfully registered.")));
+
+        // Verify that the controller calls creation of the user
+        verify(userService).create(any(UserDTO.class), eq(false));
     }
 
 }
