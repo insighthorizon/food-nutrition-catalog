@@ -36,6 +36,7 @@ public class AccountControllerTest {
     @Autowired
     MockMvc mockMvc;
 
+    // Use real encoder supplied by spring
     @Autowired
     PasswordEncoder passwordEncoder;
 
