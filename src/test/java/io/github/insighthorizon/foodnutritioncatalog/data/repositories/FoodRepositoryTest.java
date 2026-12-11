@@ -7,10 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @Import(PostgresTestConfiguration.class)
@@ -54,13 +58,35 @@ class FoodRepositoryTest {
     }
 
 
+    private void saveFoodNamed(String name) {
+        FoodEntity food = new FoodEntity();
+        food.setCarbs(BigDecimal.ZERO);
+        food.setProtein(BigDecimal.ZERO);
+        food.setFats(BigDecimal.ZERO);
+        food.setKcal((short)0);
+        food.setName(name);
+
+        foodRepository.save(food);
+    }
+
     @Test
     void findsFoodsByNameIgnoringCaseWithSortingAndPagination() {
         // Insert Red Apple, Green Apple, and Banana in that order.
+        saveFoodNamed("Red Apple");
+        saveFoodNamed("Green Apple");
+        saveFoodNamed("Banana");
 
         // Search for aPpLe, sorted by name ascending, with a page size of one.
-
         // Expect Green Apple on page 0, Red Apple on page 1, and two total matches.
+        Page<FoodEntity> page0 = foodRepository.findByNameContainingIgnoreCase("aPpLe", PageRequest.of(0, 1, Sort.Direction.ASC, "name"));
+        assertEquals(2, page0.getTotalElements()); // Total rows matching the search before pagination.
+        assertEquals(1, page0.getNumberOfElements()); // number of elements in the page
+        assertEquals("Green Apple", page0.getContent().getFirst().getName());
+        Page<FoodEntity> page1 = foodRepository.findByNameContainingIgnoreCase("aPpLe", PageRequest.of(1, 1, Sort.Direction.ASC, "name"));
+        assertEquals("Red Apple", page1.getContent().getFirst().getName());
+        Page<FoodEntity> page2 = foodRepository.findByNameContainingIgnoreCase("aPpLe", PageRequest.of(2, 1, Sort.Direction.ASC, "name"));
+        assertTrue(page2.isEmpty());
+
     }
 
 }

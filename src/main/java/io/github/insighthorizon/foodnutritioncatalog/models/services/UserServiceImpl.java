@@ -60,7 +60,8 @@ public class UserServiceImpl implements UserService {
         // attempt to save a new user - may fail for the reason of user email already being used
         try {
             userRepository.save(userEntity);
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException e) // Spring translates teh ConstraintViolationException from Hibernate into this exception (postgre 23505)
+        {
             throw new DuplicateEmailException();
         }
     }
