@@ -30,6 +30,11 @@ services:
     networks:
       - nutr-net
     restart: unless-stopped # for auto-start after reboot
+    healthcheck:
+      test: [ 'CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"' ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   adminer:
     image: adminer
@@ -40,6 +45,21 @@ services:
     networks:
       - nutr-net
     restart: unless-stopped # for auto-start after reboot
+
+  app: # my Spring Boot application
+    build: . # build the app from the Dockerfile in the project root
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/nutr_db
+      SPRING_DATASOURCE_USERNAME: nutr_app
+      SPRING_DATASOURCE_PASSWORD: "secret"
+    ports:
+      - "8080:8080"
+    networks:
+      - nutr-net
+    depends_on:
+      postgres:
+        condition: service_healthy # health check
+
 
 networks: # Adminer uses this network to reach PostgreSQL
   nutr-net:

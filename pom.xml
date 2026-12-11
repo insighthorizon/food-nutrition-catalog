@@ -158,6 +158,13 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+
+            <!-- So that maven will package the whole app as executable jar with all dependencies -->
+            <!-- Spring Boot parent already configures the repackage goal -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
         </plugins>
     </build>
 
