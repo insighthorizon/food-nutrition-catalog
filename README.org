@@ -1,4 +1,5 @@
 * Food Nutrition Catalog
+
 [[https://github.com/insighthorizon/food-nutrition-catalog/actions/workflows/ci.yml/badge.svg]]
 
 Food Nutrition Catalog is a web application for browsing and managing food nutrition data, including calories, fat, protein and carbohydrates.
@@ -10,28 +11,34 @@ Food Nutrition Catalog is a web application for browsing and managing food nutri
 [[./showcase/food_index.png]]
 
 ** Technologies used
+
 - Spring Boot (MVC, Tomcat)
-- Hibernate
+- Hibernate (ORM)
+- Flyway (database migrations)
 - PostgreSQL 18
 - Thymeleaf template system
 - HTML with Bootstrap
 
 ** How to run (demo)
 *** Prerequisites
+
 - Docker Engine with Docker Compose
 - Internet access for the first build
 
 *** Instructions
+
 1. Clone the repository with ~git clone https://github.com/insighthorizon/food-nutrition-catalog.git~.
 2. Enter the project directory with ~cd food-nutrition-catalog~.
 3. Build and start the app, PostgreSQL and Adminer with ~docker compose up --build~.
 
 ** How to run (development)
 *** Prerequisites
+
 - JDK 25
 - Docker Engine with Docker Compose
 
 *** Instructions
+
 1. Clone the repository with ~git clone https://github.com/insighthorizon/food-nutrition-catalog.git~.
 2. Enter the project directory with ~cd food-nutrition-catalog~.
 3. Start PostgreSQL and Adminer with ~docker compose up -d postgres adminer~.
@@ -41,7 +48,19 @@ Food Nutrition Catalog is a web application for browsing and managing food nutri
    ~mvnw.cmd spring-boot:run~ on Windows, or run it from IntelliJ IDEA.
    The Maven Wrapper downloads Maven automatically.
 
+** Database migrations
+
+Database schema changes are managed by Flyway using versioned SQL
+scripts located in ~src/main/resources/db/migration/~.
+
+On application startup, Flyway automatically applies pending migrations
+and records them in the ~flyway_schema_history~ table. Hibernate then
+validates the database schema against the entity mappings.
+
+An empty food catalog is populated with demo data on application startup.
+
 ** How to interact
+
 1. To interact through the web user interface visit:
     http://localhost:8080
 2. Open Adminer at http://localhost:8081 and use the database settings from ~docker-compose.yml~.
@@ -57,8 +76,10 @@ Food Nutrition Catalog is a web application for browsing and managing food nutri
 3. To upgrade an account to admin, change the ~is_admin~ boolean column to ~true~ directly in Adminer.
 
 ** Running tests
+
 The test suite requires JDK 25 and a running Docker Engine. From the project root, run ~./mvnw test~.
 Testcontainers starts a separate PostgreSQL container for the repository tests.
+Flyway initializes the test database using the same migrations as the application.
 
 *** Continuous integration
 GitHub Actions runs on pushes to ~master~ and pull requests targeting ~master~.
