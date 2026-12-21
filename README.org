@@ -64,3 +64,8 @@ Testcontainers starts a separate PostgreSQL container for the repository tests.
 GitHub Actions runs on pushes to ~master~ and pull requests targeting ~master~.
 It runs ~./mvnw --batch-mode verify~, then builds the application Docker image if verification succeeds.
 Results and build logs are available in the [[https://github.com/insighthorizon/food-nutrition-catalog/actions/workflows/ci.yml][CI workflow runs]].
+
+*** Manual smoke test
+From the project root, start the full stack with ~docker compose up --build~.
+Open [[http://localhost:8080/foods][the food catalog]] in a browser and confirm that it loads and displays food entries.
+This checks that the containerized app starts and reads from ~nutr_db~ over the Compose network.
