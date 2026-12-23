@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="692" viewBox="0 0 568 692"
+     role="img" aria-labelledby="title description" font-family="Inter, sans-serif"
+     font-size="15" fill="#e1e4eb">
+    <title id="title">Nutrition log meal model</title>
+    <desc id="description">
+        A user owns zero or more meals. Each meal belongs to one user and contains
+        one or more items. Each item belongs to one meal and references one food
+        through the pair (food_id, nutrition_basis). A food may appear in many items.
+    </desc>
+
+    <rect width="568" height="692" fill="#191a1c"/>
+
+    <!-- Crow's-foot notation. Each relationship has exactly one parent. -->
+    <g fill="none" stroke="#969ba5" stroke-width="1.5">
+        <!-- user_entity to meal_entity -->
+        <path d="M168 84 V176 M158 96 H178 M158 102 H178"/>
+        <circle cx="168" cy="146" r="6" fill="#191a1c"/>
+        <path d="M157 176 L168 158 L179 176"/>
+
+        <!-- meal_entity to meal_item_entity -->
+        <path d="M168 344 V424 M158 356 H178 M158 362 H178"/>
+        <path d="M158 398 H178 M157 424 L168 406 L179 424"/>
+
+        <!-- food_entity to meal_item_entity -->
+        <path d="M476 292 V424 M466 304 H486 M466 310 H486"/>
+        <circle cx="476" cy="394" r="6" fill="#191a1c"/>
+        <path d="M465 424 L476 406 L487 424"/>
+    </g>
+
+    <g id="user_entity" transform="translate(88 16)">
+        <rect width="160" height="68" fill="#2e384b" stroke="#5479ba"/>
+        <text x="80" y="39" text-anchor="middle" font-weight="600">user_entity</text>
+    </g>
+
+    <g id="food_entity" transform="translate(396 224)">
+        <rect width="160" height="68" fill="#2e384b" stroke="#5479ba"/>
+        <text x="80" y="39" text-anchor="middle" font-weight="600">food_entity</text>
+    </g>
+
+    <g id="meal_entity" transform="translate(12 176)">
+        <rect width="312" height="168" fill="#2e384b"/>
+        <rect y="84" width="312" height="42" fill="#27282a"/>
+        <g fill="none" stroke="#5479ba">
+            <rect width="312" height="168"/>
+            <path d="M0 42 H312 M0 84 H312 M0 126 H312 M122 42 V168 M264 42 V168"/>
+        </g>
+        <text x="156" y="26" text-anchor="middle" font-weight="600">meal_entity</text>
+        <g transform="translate(0 68)">
+            <text x="12">bigint</text>
+            <text x="134">meal_id</text>
+            <text x="288" text-anchor="middle">PK</text>
+        </g>
+        <g transform="translate(0 110)">
+            <text x="12">bigint</text>
+            <text x="134">user_id</text>
+            <text x="288" text-anchor="middle">FK</text>
+        </g>
+        <g transform="translate(0 152)">
+            <text x="12">timestamptz</text>
+            <text x="134">consumed_at</text>
+        </g>
+    </g>
+
+    <g id="meal_item_entity" transform="translate(146 424)">
+        <rect width="352" height="252" fill="#2e384b"/>
+        <rect y="84" width="352" height="42" fill="#27282a"/>
+        <rect y="168" width="352" height="42" fill="#27282a"/>
+        <g fill="none" stroke="#5479ba">
+            <rect width="352" height="252"/>
+            <path d="M0 42 H352 M0 84 H352 M0 126 H352 M0 168 H352 M0 210 H352
+                     M130 42 V252 M290 42 V252"/>
+        </g>
+        <text x="176" y="26" text-anchor="middle" font-weight="600">meal_item_entity</text>
+        <g transform="translate(0 68)">
+            <text x="12">bigint</text>
+            <text x="142">meal_item_id</text>
+            <text x="321" text-anchor="middle">PK</text>
+        </g>
+        <g transform="translate(0 110)">
+            <text x="12">bigint</text>
+            <text x="142">meal_id</text>
+            <text x="321" text-anchor="middle">FK1</text>
+        </g>
+        <g transform="translate(0 152)">
+            <text x="12">bigint</text>
+            <text x="142">food_id</text>
+            <text x="321" text-anchor="middle">FK2</text>
+        </g>
+        <g transform="translate(0 194)">
+            <text x="12">varchar(32)</text>
+            <text x="142">nutrition_basis</text>
+            <text x="321" text-anchor="middle">FK2</text>
+        </g>
+        <g transform="translate(0 236)">
+            <text x="12">numeric(5,1)</text>
+            <text x="142">quantity</text>
+        </g>
+    </g>
+</svg>
